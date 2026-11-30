@@ -1,341 +1,911 @@
-<!DOCTYPE html>﻿
-<html lang="zh-CN">﻿
-<head>﻿
-<meta charset="UTF-8">﻿
-<meta name="viewport" content="width=device-width, initial-scale=1.0">﻿
-<title>忒拉世界地图 · Terra-V</title>﻿
-<style>﻿
-* {﻿
-  margin: 0;﻿
-  padding: 0;﻿
-  box-sizing: border-box;﻿
-}﻿
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>忒拉世界地图 · Terra-V</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
 
-body {﻿
-  background: #0a0c10;﻿
-  font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;﻿
-  overflow: hidden;﻿
-  color: #c8d0dc;﻿
-}﻿
+body {
+  background: #0a0c10;
+  font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  overflow: hidden;
+  color: #c8d0dc;
+}
 
-#map-container {﻿
-  width: 100vw;﻿
-  height: 100vh;﻿
-  position: relative;﻿
-  background: radial-gradient(ellipse at 50% 50%, #121620 0%, #06080c 100%);﻿
-  overflow: hidden;﻿
-  cursor: grab;﻿
-}﻿
+#map-container {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  background: radial-gradient(ellipse at 50% 50%, #121620 0%, #06080c 100%);
+  overflow: hidden;
+  cursor: grab;
+}
 
-#map-container:active {﻿
-  cursor: grabbing;﻿
-}﻿
+#map-container:active {
+  cursor: grabbing;
+}
 
-#map-canvas {﻿
-  position: absolute;﻿
-  top: 50%;﻿
-  left: 50%;﻿
-  transform-origin: center center;﻿
-  transition: transform 0.1s ease-out;﻿
-}﻿
+#map-canvas {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-origin: center center;
+  transition: transform 0.1s ease-out;
+}
 
-/* SVG 样式 */﻿
-.continent {﻿
-  transition: filter 0.3s;﻿
-  cursor: pointer;﻿
-}﻿
+/* SVG 样式 */
+.continent {
+  transition: filter 0.3s;
+  cursor: pointer;
+}
 
-.continent:hover {﻿
-  filter: brightness(1.35) drop-shadow(0 0 12px rgba(120, 200, 255, 0.35));﻿
-}﻿
+.continent:hover {
+  filter: brightness(1.35) drop-shadow(0 0 12px rgba(120, 200, 255, 0.35));
+}
 
-.continent-label {﻿
-  font-family: 'Segoe UI', 'PingFang SC', sans-serif;﻿
-  font-weight: 600;﻿
-  fill: #e8f0fa;﻿
-  text-anchor: middle;﻿
-  pointer-events: none;﻿
-  text-shadow: 0 0 8px rgba(0,0,0,0.9);﻿
-  letter-spacing: 2px;﻿
-}﻿
+.continent-label {
+  font-family: 'Segoe UI', 'PingFang SC', sans-serif;
+  font-weight: 600;
+  fill: #e8f0fa;
+  text-anchor: middle;
+  pointer-events: none;
+  text-shadow: 0 0 8px rgba(0,0,0,0.9);
+  letter-spacing: 2px;
+}
 
-.ocean-label {﻿
-  font-family: 'Segoe UI', 'PingFang SC', sans-serif;﻿
-  fill: #4a5a72;﻿
-  text-anchor: middle;﻿
-  pointer-events: none;﻿
-  font-style: italic;﻿
-  letter-spacing: 1px;﻿
-}﻿
+.ocean-label {
+  font-family: 'Segoe UI', 'PingFang SC', sans-serif;
+  fill: #4a5a72;
+  text-anchor: middle;
+  pointer-events: none;
+  font-style: italic;
+  letter-spacing: 1px;
+}
 
-.marker {﻿
-  cursor: pointer;﻿
-}﻿
+.marker {
+  cursor: pointer;
+}
 
-.marker-pulse {﻿
-  animation: pulse 2.5s infinite;﻿
-}﻿
+.marker-pulse {
+  animation: pulse 2.5s infinite;
+}
 
-@keyframes pulse {﻿
-  0%, 100% { opacity: 0.9; r: 5; }﻿
-  50% { opacity: 0.3; r: 12; }﻿
-}﻿
+@keyframes pulse {
+  0%, 100% { opacity: 0.9; r: 5; }
+  50% { opacity: 0.3; r: 12; }
+}
 
-.marker-label {﻿
-  font-family: 'Segoe UI', 'PingFang SC', sans-serif;﻿
-  fill: #a0b8d0;﻿
-  pointer-events: none;﻿
-  font-size: 11px;﻿
-  text-anchor: middle;﻿
-  letter-spacing: 1px;﻿
-}﻿
+.marker-label {
+  font-family: 'Segoe UI', 'PingFang SC', sans-serif;
+  fill: #a0b8d0;
+  pointer-events: none;
+  font-size: 11px;
+  text-anchor: middle;
+  letter-spacing: 1px;
+}
 
-/* 侧边栏 */﻿
-#sidebar {﻿
-  position: absolute;﻿
-  top: 0;﻿
-  right: -420px;﻿
-  width: 400px;﻿
-  height: 100vh;﻿
-  background: linear-gradient(180deg, rgba(12, 16, 24, 0.97) 0%, rgba(8, 10, 16, 0.99) 100%);﻿
-  border-left: 1px solid rgba(60, 120, 180, 0.25);﻿
-  padding: 32px 28px;﻿
-  overflow-y: auto;﻿
-  transition: right 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);﻿
-  z-index: 100;﻿
-  backdrop-filter: blur(12px);﻿
-}﻿
+/* 侧边栏 */
+#sidebar {
+  position: absolute;
+  top: 0;
+  right: -420px;
+  width: 400px;
+  height: 100vh;
+  background: linear-gradient(180deg, rgba(12, 16, 24, 0.97) 0%, rgba(8, 10, 16, 0.99) 100%);
+  border-left: 1px solid rgba(60, 120, 180, 0.25);
+  padding: 32px 28px;
+  overflow-y: auto;
+  transition: right 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  z-index: 100;
+  backdrop-filter: blur(12px);
+}
 
-#sidebar.open {﻿
-  right: 0;﻿
-}﻿
+#sidebar.open {
+  right: 0;
+}
 
-#sidebar h2 {﻿
-  font-size: 24px;﻿
-  color: #d0e4f8;﻿
-  margin-bottom: 6px;﻿
-  letter-spacing: 3px;﻿
-  font-weight: 600;﻿
-}﻿
+#sidebar h2 {
+  font-size: 24px;
+  color: #d0e4f8;
+  margin-bottom: 6px;
+  letter-spacing: 3px;
+  font-weight: 600;
+}
 
-#sidebar .subtitle {﻿
-  font-size: 12px;﻿
-  color: #5a7090;﻿
-  letter-spacing: 2px;﻿
-  margin-bottom: 24px;﻿
-  text-transform: uppercase;﻿
-}﻿
+#sidebar .subtitle {
+  font-size: 12px;
+  color: #5a7090;
+  letter-spacing: 2px;
+  margin-bottom: 24px;
+  text-transform: uppercase;
+}
 
-#sidebar .region-tag {﻿
-  display: inline-block;﻿
-  padding: 3px 12px;﻿
-  border-radius: 3px;﻿
-  font-size: 11px;﻿
-  letter-spacing: 1px;﻿
-  margin-bottom: 18px;﻿
-  text-transform: uppercase;﻿
-}﻿
+#sidebar .region-tag {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 3px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  margin-bottom: 18px;
+  text-transform: uppercase;
+}
 
-#sidebar .desc {﻿
-  font-size: 13.5px;﻿
-  line-height: 1.85;﻿
-  color: #8a9ab0;﻿
-  margin-bottom: 20px;﻿
-}﻿
+#sidebar .desc {
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: #8a9ab0;
+  margin-bottom: 20px;
+}
 
-#sidebar .info-block {﻿
-  border-top: 1px solid rgba(60, 120, 180, 0.15);﻿
-  padding-top: 16px;﻿
-  margin-bottom: 16px;﻿
-}﻿
+#sidebar .info-block {
+  border-top: 1px solid rgba(60, 120, 180, 0.15);
+  padding-top: 16px;
+  margin-bottom: 16px;
+}
 
-#sidebar .info-block .label {﻿
-  font-size: 11px;﻿
-  color: #4a6080;﻿
-  letter-spacing: 1.5px;﻿
-  text-transform: uppercase;﻿
-  margin-bottom: 6px;﻿
-}﻿
+#sidebar .info-block .label {
+  font-size: 11px;
+  color: #4a6080;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
 
-#sidebar .info-block .value {﻿
-  font-size: 14px;﻿
-  color: #b0c8e0;﻿
-  line-height: 1.6;﻿
-}﻿
+#sidebar .info-block .value {
+  font-size: 14px;
+  color: #b0c8e0;
+  line-height: 1.6;
+}
 
-#sidebar .close-btn {﻿
-  position: absolute;﻿
-  top: 20px;﻿
-  right: 20px;﻿
-  background: none;﻿
-  border: 1px solid rgba(60, 120, 180, 0.3);﻿
-  color: #6a8098;﻿
-  width: 30px;﻿
-  height: 30px;﻿
-  border-radius: 50%;﻿
-  cursor: pointer;﻿
-  font-size: 16px;﻿
-  display: flex;﻿
-  align-items: center;﻿
-  justify-content: center;﻿
-  transition: all 0.2s;﻿
-}﻿
+#sidebar .close-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: none;
+  border: 1px solid rgba(60, 120, 180, 0.3);
+  color: #6a8098;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
 
-#sidebar .close-btn:hover {﻿
-  border-color: #8ab0d0;﻿
-  color: #c0d8f0;﻿
-}﻿
+#sidebar .close-btn:hover {
+  border-color: #8ab0d0;
+  color: #c0d8f0;
+}
 
-/* 左上角标题 */﻿
-#title-area {﻿
-  position: absolute;﻿
-  top: 28px;﻿
-  left: 32px;﻿
-  z-index: 50;﻿
-  pointer-events: none;﻿
-}﻿
+/* 左上角标题 */
+#title-area {
+  position: absolute;
+  top: 28px;
+  left: 32px;
+  z-index: 50;
+  pointer-events: none;
+}
 
-#title-area h1 {﻿
-  font-size: 28px;﻿
-  color: #d0e0f0;﻿
-  letter-spacing: 6px;﻿
-  font-weight: 300;﻿
-  text-shadow: 0 0 20px rgba(80, 160, 255, 0.3);﻿
-}﻿
+#title-area h1 {
+  font-size: 28px;
+  color: #d0e0f0;
+  letter-spacing: 6px;
+  font-weight: 300;
+  text-shadow: 0 0 20px rgba(80, 160, 255, 0.3);
+}
 
-#title-area .sub {﻿
-  font-size: 11px;﻿
-  color: #4a6078;﻿
-  letter-spacing: 4px;﻿
-  margin-top: 4px;﻿
-  text-transform: uppercase;﻿
-}﻿
+#title-area .sub {
+  font-size: 11px;
+  color: #4a6078;
+  letter-spacing: 4px;
+  margin-top: 4px;
+  text-transform: uppercase;
+}
 
-/* 图例 */﻿
-#legend {﻿
-  position: absolute;﻿
-  bottom: 28px;﻿
-  left: 32px;﻿
-  z-index: 50;﻿
-  display: flex;﻿
-  gap: 20px;﻿
-  flex-wrap: wrap;﻿
-}﻿
+/* 图例 */
+#legend {
+  position: absolute;
+  bottom: 28px;
+  left: 32px;
+  z-index: 50;
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
 
-.legend-item {﻿
-  display: flex;﻿
-  align-items: center;﻿
-  gap: 8px;﻿
-  font-size: 11px;﻿
-  color: #6a8098;﻿
-  letter-spacing: 1px;﻿
-}﻿
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: #6a8098;
+  letter-spacing: 1px;
+}
 
-.legend-dot {﻿
-  width: 10px;﻿
-  height: 10px;﻿
-  border-radius: 50%;﻿
-  flex-shrink: 0;﻿
-}﻿
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
 
-/* 巨泊光晕效果 */﻿
-#jubo-glow {﻿
-  position: absolute;﻿
-  pointer-events: none;﻿
-  border-radius: 50%;﻿
-  background: radial-gradient(circle, rgba(180, 120, 60, 0.06) 0%, transparent 70%);﻿
-  z-index: 1;﻿
-}﻿
+/* 巨泊光晕效果 */
+#jubo-glow {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(180, 120, 60, 0.06) 0%, transparent 70%);
+  z-index: 1;
+}
 
-/* 滚动条 */﻿
-#sidebar::-webkit-scrollbar {﻿
-  width: 4px;﻿
-}﻿
+/* 滚动条 */
+#sidebar::-webkit-scrollbar {
+  width: 4px;
+}
 
-#sidebar::-webkit-scrollbar-track {﻿
-  background: transparent;﻿
-}﻿
+#sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
 
-#sidebar::-webkit-scrollbar-thumb {﻿
-  background: rgba(60, 120, 180, 0.3);﻿
-  border-radius: 2px;﻿
-}﻿
+#sidebar::-webkit-scrollbar-thumb {
+  background: rgba(60, 120, 180, 0.3);
+  border-radius: 2px;
+}
 
-/* 提示 */﻿
-#hint {﻿
-  position: absolute;﻿
-  bottom: 28px;﻿
-  right: 32px;﻿
-  font-size: 11px;﻿
-  color: #3a4a60;﻿
-  letter-spacing: 1.5px;﻿
-  z-index: 50;﻿
-  pointer-events: none;﻿
-}﻿
+/* 提示 */
+#hint {
+  position: absolute;
+  bottom: 28px;
+  right: 32px;
+  font-size: 11px;
+  color: #3a4a60;
+  letter-spacing: 1.5px;
+  z-index: 50;
+  pointer-events: none;
+}
 
-@media (max-width: 768px) {﻿
-  #sidebar {﻿
-    width: 100%;﻿
-    right: -100%;﻿
-  }﻿
-  #title-area h1 {﻿
-    font-size: 20px;﻿
-    letter-spacing: 3px;﻿
-  }﻿
-  #legend {﻿
-    gap: 10px;﻿
-    bottom: 16px;﻿
-    left: 16px;﻿
-  }﻿
-  #title-area {﻿
-    top: 16px;﻿
-    left: 16px;﻿
-  }﻿
-}﻿
-</style>﻿
-</head>﻿
-<body>﻿
+@media (max-width: 768px) {
+  #sidebar {
+    width: 100%;
+    right: -100%;
+  }
+  #title-area h1 {
+    font-size: 20px;
+    letter-spacing: 3px;
+  }
+  #legend {
+    gap: 10px;
+    bottom: 16px;
+    left: 16px;
+  }
+  #title-area {
+    top: 16px;
+    left: 16px;
+  }
+}
+</style>
+</head>
+<body>
 
-<div id="map-container">﻿
-  <div id="jubo-glow" style="width: 600px; height: 600px; top: 10%; right: 15%;"></div>﻿
+<div id="map-container">
+  <div id="jubo-glow" style="width: 600px; height: 600px; top: 10%; right: 15%;"></div>
 
-  <div id="title-area">﻿
-    <h1>忒拉世界</h1>﻿
-    <div class="sub">Terra‑V · 巨泊卫星</div>﻿
-  </div>﻿
+  <div id="title-area">
+    <h1>忒拉世界</h1>
+    <div class="sub">Terra‑V · 巨泊卫星</div>
+  </div>
 
-  <div id="legend">﻿
-    <div class="legend-item"><div class="legend-dot" style="background:#3a6a8a;"></div>诺德兰联邦</div>﻿
-    <div class="legend-item"><div class="legend-dot" style="background:#8a5a2a;"></div>赤原共同体</div>﻿
-    <div class="legend-item"><div class="legend-dot" style="background:#2a7a5a;"></div>瀛洲联盟</div>﻿
-    <div class="legend-item"><div class="legend-dot" style="background:#7a6a2a;"></div>澳斯特拉自治领</div>﻿
-    <div class="legend-item"><div class="legend-dot" style="background:#cc3333;"></div>关键地点</div>﻿
-  </div>﻿
+  <div id="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#3a6a8a;"></div>诺德兰联邦</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#8a5a2a;"></div>赤原共同体</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#2a7a5a;"></div>瀛洲联盟</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#7a6a2a;"></div>澳斯特拉自治领</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#cc3333;"></div>关键地点</div>
+  </div>
 
-  <div id="hint">拖拽平移 · 滚轮缩放 · 点击大陆查看详情</div>﻿
+  <div id="hint">拖拽平移 · 滚轮缩放 · 点击大陆查看详情</div>
 
-  <!-- 地图 SVG -->﻿
-  <div id="map-canvas">﻿
-    <svg id="world-svg" width="1600" height="1100" viewBox="0 0 1600 1100" xmlns="http://www.w3.org/2000/svg">﻿
-      <defs>﻿
-        <!-- 海洋纹理 -->﻿
-        <radialGradient id="oceanGlow" cx="50%" cy="50%" r="60%">﻿
-          <stop offset="0%" stop-color="#0e1520"/>﻿
-          <stop offset="100%" stop-color="#060a10"/>﻿
-        </radialGradient>﻿
+  <!-- 地图 SVG -->
+  <div id="map-canvas">
+    <svg id="world-svg" width="1600" height="1100" viewBox="0 0 1600 1100" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- 海洋纹理 -->
+        <radialGradient id="oceanGlow" cx="50%" cy="50%" r="60%">
+          <stop offset="0%" stop-color="#0e1520"/>
+          <stop offset="100%" stop-color="#060a10"/>
+        </radialGradient>
 
-        <!-- 大陆渐变 -->﻿
-        <linearGradient id="gradNordland" x1="0%" y1="0%" x2="100%" y2="100%">﻿
-          <stop offset="0%" stop-color="#2a4a6a"/>﻿
-          <stop offset="50%" stop-color="#3a6a8a"/>﻿
-          <stop offset="100%" stop-color="#2a5a7a"/>﻿
-        </linearGradient>﻿
-        <linearGradient id="gradRedland" x1="0%" y1="0%" x2="100%" y2="100%">﻿
-          <stop offset="0%" stop-color="#6a4a1a"/>﻿
-          <stop offset="50%" stop-color="#8a5a2a"/>﻿
-          <stop offset="100%" stop-color="#7a4a1a"/>﻿
-        </linearGradient>﻿
-        <linearGradient id="gradYingzhou" x1="0%" y1="0%" x2="100%" y2="100%">﻿
-          <stop offset="0%" stop-color="#1a5a3a"/>﻿
-          <stop offset="50%" stop-color="#2a7a5a"/>﻿
-          <stop offset="100%" stop-color="#1
+        <!-- 大陆渐变 -->
+        <linearGradient id="gradNordland" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#2a4a6a"/>
+          <stop offset="50%" stop-color="#3a6a8a"/>
+          <stop offset="100%" stop-color="#2a5a7a"/>
+        </linearGradient>
+        <linearGradient id="gradRedland" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#6a4a1a"/>
+          <stop offset="50%" stop-color="#8a5a2a"/>
+          <stop offset="100%" stop-color="#7a4a1a"/>
+        </linearGradient>
+        <linearGradient id="gradYingzhou" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#1a5a3a"/>
+          <stop offset="50%" stop-color="#2a7a5a"/>
+          <stop offset="100%" stop-color="#1a6a4a"/>
+        </linearGradient>
+        <linearGradient id="gradAustra" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#5a4a1a"/>
+          <stop offset="50%" stop-color="#7a6a2a"/>
+          <stop offset="100%" stop-color="#6a5a1a"/>
+        </linearGradient>
+
+        <!-- 海岸线发光 -->
+        <filter id="coastGlow">
+          <feGaussianBlur stdDeviation="3" result="blur"/>
+          <feMerge>
+            <feMergeNode in="blur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+
+        <!-- 地形纹理噪点 -->
+        <filter id="terrainNoise">
+          <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="4" result="noise"/>
+          <feColorMatrix type="saturate" values="0" in="noise" result="grayNoise"/>
+          <feBlend in="SourceGraphic" in2="grayNoise" mode="multiply" result="blended"/>
+          <feComposite in="blended" in2="SourceGraphic" operator="in"/>
+        </filter>
+
+        <!-- 内陆海渐变 -->
+        <radialGradient id="inlandSea" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#0a1520"/>
+          <stop offset="100%" stop-color="#0c1825"/>
+        </radialGradient>
+
+        <!-- 山脉阴影 -->
+        <linearGradient id="mountainShade" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="rgba(180,200,220,0.12)"/>
+          <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+        </linearGradient>
+      </defs>
+
+      <!-- 海洋背景 -->
+      <rect width="1600" height="1100" fill="url(#oceanGlow)"/>
+
+      <!-- 海洋纹理 -->
+      <g opacity="0.08">
+        <path d="M0,200 Q200,180 400,210 T800,190 T1200,220 T1600,200" stroke="#4a7a9a" fill="none" stroke-width="0.8"/>
+        <path d="M0,400 Q200,380 400,410 T800,390 T1200,420 T1600,400" stroke="#4a7a9a" fill="none" stroke-width="0.8"/>
+        <path d="M0,600 Q200,580 400,610 T800,590 T1200,620 T1600,600" stroke="#4a7a9a" fill="none" stroke-width="0.8"/>
+        <path d="M0,800 Q200,780 400,810 T800,790 T1200,820 T1600,800" stroke="#4a7a9a" fill="none" stroke-width="0.8"/>
+      </g>
+
+      <!-- 经纬网格 -->
+      <g opacity="0.06" stroke="#4a7a9a" stroke-width="0.5">
+        <line x1="0" y1="183" x2="1600" y2="183"/>
+        <line x1="0" y1="366" x2="1600" y2="366"/>
+        <line x1="0" y1="550" x2="1600" y2="550"/>
+        <line x1="0" y1="733" x2="1600" y2="733"/>
+        <line x1="0" y1="916" x2="1600" y2="916"/>
+        <line x1="200" y1="0" x2="200" y2="1100"/>
+        <line x1="400" y1="0" x2="400" y2="1100"/>
+        <line x1="600" y1="0" x2="600" y2="1100"/>
+        <line x1="800" y1="0" x2="800" y2="1100"/>
+        <line x1="1000" y1="0" x2="1000" y2="1100"/>
+        <line x1="1200" y1="0" x2="1200" y2="1100"/>
+        <line x1="1400" y1="0" x2="1400" y2="1100"/>
+      </g>
+
+      <!-- 赤道线 -->
+      <line x1="0" y1="550" x2="1600" y2="550" stroke="#2a4a6a" stroke-width="1" stroke-dasharray="8,8" opacity="0.2"/>
+
+      <!-- ==================== 诺德兰大陆 ==================== -->
+      <g id="continent-nordland" class="continent" data-region="nordland">
+        <!-- 环状大陆 + 内陆海 -->
+        <path d="M 180,120 
+                 Q 300,90 420,110 
+                 Q 520,95 580,130 
+                 Q 620,180 610,250 
+                 Q 600,310 560,350 
+                 Q 520,380 480,400 
+                 Q 440,430 400,440 
+                 Q 350,455 300,430 
+                 Q 260,400 230,360 
+                 Q 200,320 190,270 
+                 Q 170,210 180,160 Z" 
+              fill="url(#gradNordland)" opacity="0.85"/>
+        <!-- 内陆海 -->
+        <ellipse cx="400" cy="270" rx="130" ry="100" fill="url(#inlandSea)" opacity="0.9"/>
+        <!-- 地峡 -->
+        <path d="M 390,380 Q 400,400 410,380 Q 405,370 395,370 Z" fill="url(#gradNordland)" opacity="0.85"/>
+        <!-- 山脉 -->
+        <path d="M 220,180 Q 260,160 280,180 Q 300,170 310,190" stroke="url(#mountainShade)" fill="none" stroke-width="8" stroke-linecap="round" opacity="0.5"/>
+        <path d="M 500,200 Q 530,185 545,200 Q 555,190 565,210" stroke="url(#mountainShade)" fill="none" stroke-width="6" stroke-linecap="round" opacity="0.5"/>
+        <!-- 极光带标记 -->
+        <path d="M 200,130 Q 350,105 500,125" stroke="#4a8a6a" fill="none" stroke-width="1.5" stroke-dasharray="4,6" opacity="0.35"/>
+        <text x="350" y="120" font-size="9" fill="#4a8a6a" text-anchor="middle" opacity="0.5" font-style="italic">极光带</text>
+        <!-- 标签 -->
+        <text x="390" y="520" class="continent-label" font-size="20">诺德兰</text>
+        <text x="390" y="538" font-size="9" fill="#5a7a9a" text-anchor="middle" letter-spacing="1">NORDLAND</text>
+      </g>
+
+      <!-- ==================== 赤原大陆 ==================== -->
+      <g id="continent-redland" class="continent" data-region="redland">
+        <!-- 主体（螃蟹形） -->
+        <path d="M 600,620 
+                 Q 680,580 780,590 
+                 Q 860,570 920,600 
+                 Q 980,620 1000,680 
+                 Q 1020,740 980,790 
+                 Q 940,830 880,840 
+                 Q 820,850 760,830 
+                 Q 700,810 660,760 
+                 Q 620,710 600,660 Z" 
+              fill="url(#gradRedland)" opacity="0.85"/>
+        <!-- 西北长臂半岛 -->
+        <path d="M 600,640 
+                 Q 540,620 480,640 
+                 Q 420,660 380,710 
+                 Q 350,750 340,790 
+                 Q 330,830 350,850 
+                 Q 370,860 390,840 
+                 Q 420,800 450,760 
+                 Q 480,720 520,690 
+                 Q 560,670 600,660 Z" 
+              fill="url(#gradRedland)" opacity="0.8"/>
+        <!-- 东侧次大陆 -->
+        <path d="M 950,650 
+                 Q 1010,630 1060,650 
+                 Q 1100,680 1110,730 
+                 Q 1120,780 1080,810 
+                 Q 1030,830 980,810 
+                 Q 940,790 930,740 
+                 Q 920,700 940,670 Z" 
+              fill="url(#gradRedland)" opacity="0.75"/>
+        <!-- 陆桥 -->
+        <path d="M 990,740 Q 1010,735 1020,745 Q 1010,750 995,748 Z" fill="url(#gradRedland)" opacity="0.75"/>
+        <!-- 红树林海岸标记 -->
+        <path d="M 400,720 Q 430,700 460,720" stroke="#8a6a3a" fill="none" stroke-width="3" opacity="0.4"/>
+        <path d="M 420,750 Q 450,730 480,750" stroke="#8a6a3a" fill="none" stroke-width="3" opacity="0.4"/>
+        <!-- 标签 -->
+        <text x="750" y="900" class="continent-label" font-size="20">赤原</text>
+        <text x="750" y="918" font-size="9" fill="#8a7a5a" text-anchor="middle" letter-spacing="1">REDLAND</text>
+      </g>
+
+      <!-- ==================== 瀛洲大陆 ==================== -->
+      <g id="continent-yingzhou" class="continent" data-region="yingzhou">
+        <!-- 主体 -->
+        <path d="M 1150,200 
+                 Q 1220,170 1300,190 
+                 Q 1360,210 1390,270 
+                 Q 1410,330 1380,390 
+                 Q 1350,440 1290,460 
+                 Q 1230,475 1180,450 
+                 Q 1140,420 1130,360 
+                 Q 1120,300 1140,250 Z" 
+              fill="url(#gradYingzhou)" opacity="0.85"/>
+        <!-- 东南群岛 -->
+        <path d="M 1320,470 Q 1360,460 1380,480 Q 1390,510 1360,520 Q 1330,510 1320,490 Z" fill="url(#gradYingzhou)" opacity="0.7"/>
+        <path d="M 1350,540 Q 1390,530 1410,550 Q 1420,580 1380,590 Q 1350,580 1340,560 Z" fill="url(#gradYingzhou)" opacity="0.65"/>
+        <path d="M 1300,560 Q 1330,550 1345,570 Q 1350,595 1320,605 Q 1295,595 1290,575 Z" fill="url(#gradYingzhou)" opacity="0.6"/>
+        <path d="M 1240,520 Q 1270,510 1285,530 Q 1290,555 1260,565 Q 1235,555 1230,535 Z" fill="url(#gradYingzhou)" opacity="0.55"/>
+        <path d="M 1280,610 Q 1310,600 1325,620 Q 1330,645 1300,655 Q 1275,645 1270,625 Z" fill="url(#gradYingzhou)" opacity="0.5"/>
+        <path d="M 1180,540 Q 1210,530 1225,550 Q 1230,575 1200,585 Q 1175,575 1170,555 Z" fill="url(#gradYingzhou)" opacity="0.5"/>
+        <path d="M 1210,480 Q 1235,472 1248,488 Q 1252,508 1228,518 Q 1205,510 1202,492 Z" fill="url(#gradYingzhou)" opacity="0.55"/>
+        <path d="M 1370,620 Q 1395,612 1408,628 Q 1412,648 1388,658 Q 1365,650 1362,632 Z" fill="url(#gradYingzhou)" opacity="0.45"/>
+        <!-- 潮雾带标记 -->
+        <path d="M 1300,480 Q 1360,470 1400,500" stroke="#3a8a7a" fill="none" stroke-width="1.5" stroke-dasharray="4,6" opacity="0.35"/>
+        <text x="1360" y="465" font-size="9" fill="#3a8a7a" text-anchor="middle" opacity="0.5" font-style="italic">潮雾带</text>
+        <!-- 标签 -->
+        <text x="1270" y="540" class="continent-label" font-size="20">瀛洲</text>
+        <text x="1270" y="558" font-size="9" fill="#5a8a7a" text-anchor="middle" letter-spacing="1">YINGZHOU</text>
+      </g>
+
+      <!-- ==================== 澳斯特拉大陆 ==================== -->
+      <g id="continent-austra" class="continent" data-region="austra">
+        <!-- 倒三角 -->
+        <path d="M 700,950 
+                 Q 800,920 900,940 
+                 Q 980,960 1020,1000 
+                 Q 1040,1030 1010,1050 
+                 Q 960,1070 880,1060 
+                 Q 800,1050 740,1020 
+                 Q 700,990 700,960 Z" 
+              fill="url(#gradAustra)" opacity="0.8"/>
+        <!-- 西侧破碎海岸 -->
+        <path d="M 700,950 Q 680,970 690,990 Q 680,1010 690,1030 Q 680,1050 700,1060" stroke="url(#gradAustra)" fill="none" stroke-width="4" opacity="0.5"/>
+        <!-- 断崖海岸标记 -->
+        <path d="M 1010,1000 Q 1020,1030 1005,1050" stroke="#8a7a4a" fill="none" stroke-width="3" opacity="0.4"/>
+        <!-- 静默荒野标记 -->
+        <text x="870" y="1000" font-size="9" fill="#8a7a5a" text-anchor="middle" opacity="0.4" font-style="italic">静默荒野</text>
+        <!-- 标签 -->
+        <text x="870" y="960" class="continent-label" font-size="18">澳斯特拉</text>
+        <text x="870" y="978" font-size="9" fill="#8a7a5a" text-anchor="middle" letter-spacing="1">AUSTRA</text>
+      </g>
+
+      <!-- ==================== 岛链与破碎带 ==================== -->
+      <g opacity="0.4">
+        <circle cx="580" cy="480" r="3" fill="#2a4a5a"/>
+        <circle cx="610" cy="500" r="2" fill="#2a4a5a"/>
+        <circle cx="640" cy="520" r="2.5" fill="#2a4a5a"/>
+        <circle cx="670" cy="540" r="2" fill="#2a4a5a"/>
+        <circle cx="700" cy="560" r="3" fill="#2a4a5a"/>
+        <circle cx="560" cy="520" r="2" fill="#2a4a5a"/>
+        <circle cx="590" cy="540" r="2.5" fill="#2a4a5a"/>
+        <circle cx="620" cy="560" r="2" fill="#2a4a5a"/>
+        <circle cx="1080" cy="850" r="2" fill="#3a5a4a"/>
+        <circle cx="1110" cy="870" r="2.5" fill="#3a5a4a"/>
+        <circle cx="1140" cy="890" r="2" fill="#3a5a4a"/>
+        <circle cx="1050" cy="880" r="2" fill="#3a5a4a"/>
+      </g>
+
+      <!-- ==================== 关键地点标记 ==================== -->
+      <!-- 极昼医疗城 (莫特弗总部) -->
+      <g class="marker" data-marker="motfer-hq">
+        <circle cx="280" cy="155" r="5" fill="#cc3333" opacity="0.9"/>
+        <circle cx="280" cy="155" r="5" fill="none" stroke="#cc3333" stroke-width="1.5" class="marker-pulse"/>
+        <circle cx="280" cy="155" r="10" fill="none" stroke="#cc3333" stroke-width="0.5" opacity="0.4"/>
+        <text x="280" y="175" class="marker-label">极昼医疗城</text>
+      </g>
+
+      <!-- 埃克洛设施 (赤原三角区) -->
+      <g class="marker" data-marker="eklo-facility">
+        <circle cx="400" cy="760" r="5" fill="#cc3333" opacity="0.9"/>
+        <circle cx="400" cy="760" r="5" fill="none" stroke="#cc3333" stroke-width="1.5" class="marker-pulse"/>
+        <circle cx="400" cy="760" r="10" fill="none" stroke="#cc3333" stroke-width="0.5" opacity="0.4"/>
+        <text x="400" y="780" class="marker-label">埃克洛设施</text>
+      </g>
+
+      <!-- 雾港市 (中转公司) -->
+      <g class="marker" data-marker="fogport">
+        <circle cx="1330" cy="490" r="5" fill="#cc3333" opacity="0.9"/>
+        <circle cx="1330" cy="490" r="5" fill="none" stroke="#cc3333" stroke-width="1.5" class="marker-pulse"/>
+        <circle cx="1330" cy="490" r="10" fill="none" stroke="#cc3333" stroke-width="0.5" opacity="0.4"/>
+        <text x="1330" y="510" class="marker-label">雾港市</text>
+      </g>
+
+      <!-- 静默荒野 (第二团物质信号) -->
+      <g class="marker" data-marker="silent-wilds">
+        <circle cx="850" cy="990" r="5" fill="#cc3333" opacity="0.7"/>
+        <circle cx="850" cy="990" r="5" fill="none" stroke="#cc3333" stroke-width="1.5" class="marker-pulse"/>
+        <circle cx="850" cy="990" r="10" fill="none" stroke="#cc3333" stroke-width="0.5" opacity="0.3"/>
+        <text x="850" y="1010" class="marker-label">静默荒野</text>
+      </g>
+
+      <!-- 潮雾带区域标记 -->
+      <g class="marker" data-marker="tidefog-zone">
+        <circle cx="1380" cy="580" r="3" fill="#3a7a6a" opacity="0.6"/>
+        <text x="1380" y="595" class="marker-label" font-size="9" fill="#3a7a6a">潮雾带</text>
+      </g>
+
+      <!-- 赤道标注 -->
+      <text x="40" y="545" font-size="10" fill="#2a4a6a" opacity="0.4" font-style="italic">赤道</text>
+
+      <!-- 巨泊光晕（左下角，表示母行星方向） -->
+      <circle cx="60" cy="1050" r="80" fill="none" stroke="#8a5a2a" stroke-width="0.5" opacity="0.1"/>
+      <text x="60" y="1055" font-size="8" fill="#8a5a2a" text-anchor="middle" opacity="0.2" font-style="italic">← 巨泊方向</text>
+
+      <!-- 北陆标注 -->
+      <text x="350" y="70" font-size="10" fill="#4a6a8a" text-anchor="middle" opacity="0.3" letter-spacing="3">北半球</text>
+      <text x="750" y="1080" font-size="10" fill="#4a6a8a" text-anchor="middle" opacity="0.3" letter-spacing="3">南半球</text>
+    </svg>
+  </div>
+
+  <!-- 侧边栏 -->
+  <div id="sidebar">
+    <button class="close-btn" onclick="closeSidebar()">✕</button>
+    <h2 id="sb-title">诺德兰联邦</h2>
+    <div class="subtitle" id="sb-subtitle">NORDLAND FEDERATION</div>
+    <div class="region-tag" id="sb-tag" style="background:rgba(58,106,138,0.2);color:#6aa0c8;">北陆 · 环状大陆</div>
+    <div class="desc" id="sb-desc"></div>
+    <div class="info-block">
+      <div class="label">气候特征</div>
+      <div class="value" id="sb-climate"></div>
+    </div>
+    <div class="info-block">
+      <div class="label">阵营与政治</div>
+      <div class="value" id="sb-faction"></div>
+    </div>
+    <div class="info-block">
+      <div class="label">对莫特弗态度</div>
+      <div class="value" id="sb-motfer"></div>
+    </div>
+    <div class="info-block">
+      <div class="label">关键地点</div>
+      <div class="value" id="sb-locations"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== 数据 ====================
+const regionData = {
+  nordland: {
+    title: '诺德兰联邦',
+    subtitle: 'NORDLAND FEDERATION',
+    tag: '北陆 · 环状大陆',
+    tagColor: 'rgba(58,106,138,0.2)',
+    tagTextColor: '#6aa0c8',
+    desc: '北半球中高纬的环状大陆，中央是因地幔柱塌陷形成的内陆海。大陆环绕内陆海呈甜甜圈状，南北通过一条狭窄地峡相连。诺德兰是忒拉科技最发达的地区，莫特弗生命科技集团总部即坐落于此。表面是高福利医疗社会，实为财阀深度渗透的寡头政体。',
+    climate: '内陆海调节气候，环海沿岸温和湿润；北部地峡寒冷；南部多风暴。北极圈内城市常年可见巨泊辐射带激发的绿紫色极光。',
+    faction: '名义民主联邦制，实为财阀寡头政体。政府与莫特弗深度绑定，监管形同虚设。',
+    motfer: '深度绑定。莫特弗总部所在地，政商一体，源祖技术被视为国家核心竞争力。',
+    locations: '极昼医疗城（莫特弗总部，北极圈内）、内陆海沿岸城市群、地峡通道'
+  },
+  redland: {
+    title: '赤原共同体',
+    subtitle: 'REDLAND COMMUNITY',
+    tag: '赤道 · 蟹形大陆',
+    tagColor: 'rgba(138,90,42,0.2)',
+    tagTextColor: '#c8a06a',
+    desc: '赤道横穿中部，主体在赤道以南。西北伸出一条长臂状半岛，东侧有一块次大陆通过陆桥相连。赤原资源极丰富但政局破碎，大量军阀、走私网络和无主地带。埃克洛设施就建在西北长臂半岛末端的“三不管三角区”。',
+    climate: '主体热带雨林和稀树草原；长臂半岛受洋流影响偏干旱，半荒漠与红树林海岸并存。每年持续两个月的“黑雨季”酸性降雨可腐蚀金属。大潮期间三角区地表被淹。',
+    faction: '松散的区域联盟，内部派系林立，中央政府对边远地区无力控制。',
+    motfer: '被渗透。边远地区完全失控，埃克洛设施所在地。',
+    locations: '埃克洛设施（西北三角区，地下负七层）、红树林海岸、黑雨季腐蚀区'
+  },
+  yingzhou: {
+    title: '瀛洲联盟',
+    subtitle: 'YINGZHOU ALLIANCE',
+    tag: '东陆 · 碎裂盘状大陆',
+    tagColor: 'rgba(42,122,90,0.2)',
+    tagTextColor: '#5ab88a',
+    desc: '东半球中低纬的碎裂盘状大陆，东南侧散落着七八块中等大小的碎块，形成密集岛链。瀛洲人口最多，制造业和数字经济发达，社会治理相对严密。是莫特弗最难渗透的市场，也是主角陆珏的故乡——莫特弗通过中转公司专门诱骗瀛洲年轻人。',
+    climate: '主体季风气候；东南群岛受洋流影响多雨多雾，春秋季常有带电离子的“潮雾带”，严重干扰无线电通信。',
+    faction: '强中央政府，对境外生物科技企业有严格审查，但基层执行存在漏洞。',
+    motfer: '警惕但基层有漏洞。明令禁止人体实验，中转公司专骗瀛洲年轻人。',
+    locations: '雾港市（中转公司所在地，潮雾带核心区）、东南群岛、陆珏的家乡'
+  },
+  austra: {
+    title: '澳斯特拉自治领',
+    subtitle: 'AUSTRA DOMINION',
+    tag: '南陆 · 倒三角大陆',
+    tagColor: 'rgba(122,106,42,0.2)',
+    tagTextColor: '#c8b06a',
+    desc: '南半球中高纬的倒三角大陆，北宽南窄，南端伸入极圈。地壳分裂时从赤原大陆南缘撕下，漂移最远，生态最孤立。地广人稀，有大量未开发荒野。续作伏笔：静默荒野深处检测到第二团源祖物质信号。',
+    climate: '北部干旱内陆；西海岸地中海气候；南部冰原。内陆有大片无信号区——“静默荒野”。',
+    faction: '名义上独立，实际受诺德兰联邦影响极深，是莫特弗的备用实验场。',
+    motfer: '被动接受，缺乏话语权。暗中设有分设施，续作关键地点。',
+    locations: '静默荒野（第二团源祖物质信号）、西海岸定居点、南部冰原边缘'
+  }
+};
+
+const markerData = {
+  'motfer-hq': {
+    title: '极昼医疗城',
+    subtitle: 'MOTFER HQ · POLAR DAY MEDICAL CITY',
+    tag: '诺德兰联邦 · 北极圈内',
+    tagColor: 'rgba(204,51,51,0.15)',
+    tagTextColor: '#e06060',
+    desc: '莫特弗生命科技集团全球总部，建在北极圈内。夏季极昼期间公司举办“慈善医疗周”，实际是集中筛选实验体。城市地下的热排放被极光电离层扰动掩盖，官方解释为“自然现象”。',
+    climate: '北极圈内，冬季极夜，夏季极昼。常年可见巨泊辐射带激发的极光。',
+    faction: '莫特弗直属，诺德兰联邦政府提供安保。',
+    motfer: '总部。埃米尔·莫特弗的私人办公室位于地下负三层。',
+    locations: '极光观测塔（对外宣传）、地下实验区、慈善医疗周会场'
+  },
+  'eklo-facility': {
+    title: '埃克洛设施',
+    subtitle: 'EKLO FACILITY',
+    tag: '赤原三角区 · 地下负七层',
+    tagColor: 'rgba(204,51,51,0.15)',
+    tagTextColor: '#e06060',
+    desc: '莫特弗“独首计划”的核心执行设施，建在赤原西北长臂半岛末端的三不管三角区地下。全世界诱骗拐卖的人口被运到这里，进行源祖夏娃相关活体实验和傀儡兵器筛选。设施入口有潮汐闸门，绑架行动多在大潮退潮窗口进行。',
+    climate: '半荒漠+红树林海岸，大潮时地表被淹。地下设施恒温恒湿，空气循环系统有腐肉味。',
+    faction: '莫特弗直属，总控AI“护士长”管理日常筛选流程。',
+    motfer: '核心设施。埃米尔·莫特弗每季度亲自视察一次。',
+    locations: 'B3层模拟废墟（筛选场地）、源祖夏娃收容室、傀儡培养槽区、排水口（粉色泡沫）'
+  },
+  fogport: {
+    title: '雾港市',
+    subtitle: 'FOGPORT CITY',
+    tag: '瀛洲群岛 · 潮雾带',
+    tagColor: 'rgba(204,51,51,0.15)',
+    tagTextColor: '#e06060',
+    desc: '瀛洲东南群岛的港口城市，莫特弗旗下中转公司所在地。城市常年笼罩在带电离子的潮雾中，手机信号时断时续——受害者以为是“海岛信号差”，实际是中转公司故意选的潮雾窗口期。陆珏就是在这里被骗上飞机、入职、被摆拍吸毒照、然后被开除流落街头的。',
+    climate: '春秋季潮雾带核心区，浓雾带电离子，无线电通信严重干扰。夏季多雨，冬季温和。',
+    faction: '瀛洲联盟管辖，但中转公司注册在诺德兰，执法存在管辖权漏洞。',
+    motfer: '诱骗中转站。负责将人骗来、入职洗白、再以“吸毒”名义开除，制造无身份流浪汉。',
+    locations: '中转公司办公楼、潮雾带码头、陆珏被开除后流浪的街区'
+  },
+  'silent-wilds': {
+    title: '静默荒野',
+    subtitle: 'SILENT WILDS',
+    tag: '澳斯特拉内陆 · 无信号区',
+    tagColor: 'rgba(204,51,51,0.1)',
+    tagTextColor: '#c08080',
+    desc: '澳斯特拉内陆的大片无信号荒野，生态原始，人迹罕至。莫特弗的探测卫星在这里检测到与源祖夏娃同频的信号——第二团外星记录装置可能埋藏于此。续作关键伏笔。',
+    climate: '干旱内陆，昼夜温差极大，沙尘暴频发。无任何通信信号覆盖。',
+    faction: '澳斯特拉自治领名义管辖，实际无人巡逻。',
+    motfer: '已秘密派遣勘探队，但尚未找到确切位置。',
+    locations: '信号异常区、勘探队营地遗迹、疑似地下空腔'
+  },
+  'tidefog-zone': {
+    title: '潮雾带',
+    subtitle: 'TIDE FOG ZONE',
+    tag: '瀛洲东南群岛 · 通信干扰区',
+    tagColor: 'rgba(58,122,106,0.15)',
+    tagTextColor: '#5ab88a',
+    desc: '瀛洲东南群岛春秋季特有的带电离子浓雾带，严重干扰无线电通信。莫特弗中转公司选址于此，利用潮雾窗口期控制受害者对外联络。',
+    climate: '浓雾带电离子，能见度低，无线电通信时断时续。',
+    faction: '瀛洲联盟气象部门有预警，但未意识到被犯罪利用。',
+    motfer: '天然掩护。中转公司在此选址绝非偶然。',
+    locations: '雾港市、群岛航线、潮雾观测站'
+  }
+};
+
+// ==================== 交互逻辑 ====================
+const container = document.getElementById('map-container');
+const canvas = document.getElementById('map-canvas');
+const sidebar = document.getElementById('sidebar');
+
+let isDragging = false;
+let startX, startY;
+let translateX = 0, translateY = 0;
+let scale = 1;
+
+// 初始居中
+function centerMap() {
+  const vw = container.clientWidth;
+  const vh = container.clientHeight;
+  translateX = (vw - 1600) / 2;
+  translateY = (vh - 1100) / 2;
+  updateTransform();
+}
+
+function updateTransform() {
+  canvas.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+}
+
+// 拖拽
+container.addEventListener('mousedown', (e) => {
+  if (e.target.closest('#sidebar')) return;
+  isDragging = true;
+  startX = e.clientX - translateX;
+  startY = e.clientY - translateY;
+  container.style.cursor = 'grabbing';
+});
+
+window.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  translateX = e.clientX - startX;
+  translateY = e.clientY - startY;
+  updateTransform();
+});
+
+window.addEventListener('mouseup', () => {
+  isDragging = false;
+  container.style.cursor = 'grab';
+});
+
+// 滚轮缩放
+container.addEventListener('wheel', (e) => {
+  if (e.target.closest('#sidebar')) return;
+  e.preventDefault();
+  const rect = container.getBoundingClientRect();
+  const mouseX = e.clientX - rect.left;
+  const mouseY = e.clientY - rect.top;
+
+  const worldX = (mouseX - translateX) / scale;
+  const worldY = (mouseY - translateY) / scale;
+
+  const delta = e.deltaY > 0 ? 0.9 : 1.1;
+  const newScale = Math.min(Math.max(scale * delta, 0.4), 3);
+
+  translateX = mouseX - worldX * newScale;
+  translateY = mouseY - worldY * newScale;
+  scale = newScale;
+  updateTransform();
+}, { passive: false });
+
+// 触摸支持
+let touchStartX, touchStartY, touchDist;
+
+container.addEventListener('touchstart', (e) => {
+  if (e.target.closest('#sidebar')) return;
+  if (e.touches.length === 1) {
+    isDragging = true;
+    touchStartX = e.touches[0].clientX - translateX;
+    touchStartY = e.touches[0].clientY - translateY;
+  } else if (e.touches.length === 2) {
+    isDragging = false;
+    touchDist = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+  }
+}, { passive: true });
+
+container.addEventListener('touchmove', (e) => {
+  if (e.target.closest('#sidebar')) return;
+  if (e.touches.length === 1 && isDragging) {
+    translateX = e.touches[0].clientX - touchStartX;
+    translateY = e.touches[0].clientY - touchStartY;
+    updateTransform();
+  } else if (e.touches.length === 2 && touchDist) {
+    const newDist = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+    const delta = newDist / touchDist;
+    const newScale = Math.min(Math.max(scale * delta, 0.4), 3);
+    scale = newScale;
+    touchDist = newDist;
+    updateTransform();
+  }
+}, { passive: true });
+
+container.addEventListener('touchend', () => {
+  isDragging = false;
+  touchDist = null;
+});
+
+// 点击大陆
+document.querySelectorAll('.continent').forEach(el => {
+  el.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const region = el.dataset.region;
+    if (regionData[region]) {
+      showRegion(regionData[region]);
+    }
+  });
+});
+
+// 点击标记
+document.querySelectorAll('.marker').forEach(el => {
+  el.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const marker = el.dataset.marker;
+    if (markerData[marker]) {
+      showRegion(markerData[marker]);
+    }
+  });
+});
+
+// 阻止标记点击时触发拖拽
+document.querySelectorAll('.marker').forEach(el => {
+  el.addEventListener('mousedown', (e) => {
+    e.stopPropagation();
+  });
+});
+
+function showRegion(data) {
+  document.getElementById('sb-title').textContent = data.title;
+  document.getElementById('sb-subtitle').textContent = data.subtitle;
+  const tag = document.getElementById('sb-tag');
+  tag.textContent = data.tag;
+  tag.style.background = data.tagColor;
+  tag.style.color = data.tagTextColor;
+  document.getElementById('sb-desc').textContent = data.desc;
+  document.getElementById('sb-climate').textContent = data.climate;
+  document.getElementById('sb-faction').textContent = data.faction;
+  document.getElementById('sb-motfer').textContent = data.motfer;
+  document.getElementById('sb-locations').textContent = data.locations;
+  sidebar.classList.add('open');
+}
+
+function closeSidebar() {
+  sidebar.classList.remove('open');
+}
+
+// 点击空白关闭侧边栏
+container.addEventListener('click', (e) => {
+  if (!e.target.closest('.continent') && 
+      !e.target.closest('.marker') && 
+      !e.target.closest('#sidebar')) {
+    closeSidebar();
+  }
+});
+
+// 初始化
+centerMap();
+window.addEventListener('resize', centerMap);
+</script>
+</body>
+</html>
