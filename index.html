@@ -1,0 +1,341 @@
+<!DOCTYPE html>﻿
+<html lang="zh-CN">﻿
+<head>﻿
+<meta charset="UTF-8">﻿
+<meta name="viewport" content="width=device-width, initial-scale=1.0">﻿
+<title>忒拉世界地图 · Terra-V</title>﻿
+<style>﻿
+* {﻿
+  margin: 0;﻿
+  padding: 0;﻿
+  box-sizing: border-box;﻿
+}﻿
+
+body {﻿
+  background: #0a0c10;﻿
+  font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;﻿
+  overflow: hidden;﻿
+  color: #c8d0dc;﻿
+}﻿
+
+#map-container {﻿
+  width: 100vw;﻿
+  height: 100vh;﻿
+  position: relative;﻿
+  background: radial-gradient(ellipse at 50% 50%, #121620 0%, #06080c 100%);﻿
+  overflow: hidden;﻿
+  cursor: grab;﻿
+}﻿
+
+#map-container:active {﻿
+  cursor: grabbing;﻿
+}﻿
+
+#map-canvas {﻿
+  position: absolute;﻿
+  top: 50%;﻿
+  left: 50%;﻿
+  transform-origin: center center;﻿
+  transition: transform 0.1s ease-out;﻿
+}﻿
+
+/* SVG 样式 */﻿
+.continent {﻿
+  transition: filter 0.3s;﻿
+  cursor: pointer;﻿
+}﻿
+
+.continent:hover {﻿
+  filter: brightness(1.35) drop-shadow(0 0 12px rgba(120, 200, 255, 0.35));﻿
+}﻿
+
+.continent-label {﻿
+  font-family: 'Segoe UI', 'PingFang SC', sans-serif;﻿
+  font-weight: 600;﻿
+  fill: #e8f0fa;﻿
+  text-anchor: middle;﻿
+  pointer-events: none;﻿
+  text-shadow: 0 0 8px rgba(0,0,0,0.9);﻿
+  letter-spacing: 2px;﻿
+}﻿
+
+.ocean-label {﻿
+  font-family: 'Segoe UI', 'PingFang SC', sans-serif;﻿
+  fill: #4a5a72;﻿
+  text-anchor: middle;﻿
+  pointer-events: none;﻿
+  font-style: italic;﻿
+  letter-spacing: 1px;﻿
+}﻿
+
+.marker {﻿
+  cursor: pointer;﻿
+}﻿
+
+.marker-pulse {﻿
+  animation: pulse 2.5s infinite;﻿
+}﻿
+
+@keyframes pulse {﻿
+  0%, 100% { opacity: 0.9; r: 5; }﻿
+  50% { opacity: 0.3; r: 12; }﻿
+}﻿
+
+.marker-label {﻿
+  font-family: 'Segoe UI', 'PingFang SC', sans-serif;﻿
+  fill: #a0b8d0;﻿
+  pointer-events: none;﻿
+  font-size: 11px;﻿
+  text-anchor: middle;﻿
+  letter-spacing: 1px;﻿
+}﻿
+
+/* 侧边栏 */﻿
+#sidebar {﻿
+  position: absolute;﻿
+  top: 0;﻿
+  right: -420px;﻿
+  width: 400px;﻿
+  height: 100vh;﻿
+  background: linear-gradient(180deg, rgba(12, 16, 24, 0.97) 0%, rgba(8, 10, 16, 0.99) 100%);﻿
+  border-left: 1px solid rgba(60, 120, 180, 0.25);﻿
+  padding: 32px 28px;﻿
+  overflow-y: auto;﻿
+  transition: right 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);﻿
+  z-index: 100;﻿
+  backdrop-filter: blur(12px);﻿
+}﻿
+
+#sidebar.open {﻿
+  right: 0;﻿
+}﻿
+
+#sidebar h2 {﻿
+  font-size: 24px;﻿
+  color: #d0e4f8;﻿
+  margin-bottom: 6px;﻿
+  letter-spacing: 3px;﻿
+  font-weight: 600;﻿
+}﻿
+
+#sidebar .subtitle {﻿
+  font-size: 12px;﻿
+  color: #5a7090;﻿
+  letter-spacing: 2px;﻿
+  margin-bottom: 24px;﻿
+  text-transform: uppercase;﻿
+}﻿
+
+#sidebar .region-tag {﻿
+  display: inline-block;﻿
+  padding: 3px 12px;﻿
+  border-radius: 3px;﻿
+  font-size: 11px;﻿
+  letter-spacing: 1px;﻿
+  margin-bottom: 18px;﻿
+  text-transform: uppercase;﻿
+}﻿
+
+#sidebar .desc {﻿
+  font-size: 13.5px;﻿
+  line-height: 1.85;﻿
+  color: #8a9ab0;﻿
+  margin-bottom: 20px;﻿
+}﻿
+
+#sidebar .info-block {﻿
+  border-top: 1px solid rgba(60, 120, 180, 0.15);﻿
+  padding-top: 16px;﻿
+  margin-bottom: 16px;﻿
+}﻿
+
+#sidebar .info-block .label {﻿
+  font-size: 11px;﻿
+  color: #4a6080;﻿
+  letter-spacing: 1.5px;﻿
+  text-transform: uppercase;﻿
+  margin-bottom: 6px;﻿
+}﻿
+
+#sidebar .info-block .value {﻿
+  font-size: 14px;﻿
+  color: #b0c8e0;﻿
+  line-height: 1.6;﻿
+}﻿
+
+#sidebar .close-btn {﻿
+  position: absolute;﻿
+  top: 20px;﻿
+  right: 20px;﻿
+  background: none;﻿
+  border: 1px solid rgba(60, 120, 180, 0.3);﻿
+  color: #6a8098;﻿
+  width: 30px;﻿
+  height: 30px;﻿
+  border-radius: 50%;﻿
+  cursor: pointer;﻿
+  font-size: 16px;﻿
+  display: flex;﻿
+  align-items: center;﻿
+  justify-content: center;﻿
+  transition: all 0.2s;﻿
+}﻿
+
+#sidebar .close-btn:hover {﻿
+  border-color: #8ab0d0;﻿
+  color: #c0d8f0;﻿
+}﻿
+
+/* 左上角标题 */﻿
+#title-area {﻿
+  position: absolute;﻿
+  top: 28px;﻿
+  left: 32px;﻿
+  z-index: 50;﻿
+  pointer-events: none;﻿
+}﻿
+
+#title-area h1 {﻿
+  font-size: 28px;﻿
+  color: #d0e0f0;﻿
+  letter-spacing: 6px;﻿
+  font-weight: 300;﻿
+  text-shadow: 0 0 20px rgba(80, 160, 255, 0.3);﻿
+}﻿
+
+#title-area .sub {﻿
+  font-size: 11px;﻿
+  color: #4a6078;﻿
+  letter-spacing: 4px;﻿
+  margin-top: 4px;﻿
+  text-transform: uppercase;﻿
+}﻿
+
+/* 图例 */﻿
+#legend {﻿
+  position: absolute;﻿
+  bottom: 28px;﻿
+  left: 32px;﻿
+  z-index: 50;﻿
+  display: flex;﻿
+  gap: 20px;﻿
+  flex-wrap: wrap;﻿
+}﻿
+
+.legend-item {﻿
+  display: flex;﻿
+  align-items: center;﻿
+  gap: 8px;﻿
+  font-size: 11px;﻿
+  color: #6a8098;﻿
+  letter-spacing: 1px;﻿
+}﻿
+
+.legend-dot {﻿
+  width: 10px;﻿
+  height: 10px;﻿
+  border-radius: 50%;﻿
+  flex-shrink: 0;﻿
+}﻿
+
+/* 巨泊光晕效果 */﻿
+#jubo-glow {﻿
+  position: absolute;﻿
+  pointer-events: none;﻿
+  border-radius: 50%;﻿
+  background: radial-gradient(circle, rgba(180, 120, 60, 0.06) 0%, transparent 70%);﻿
+  z-index: 1;﻿
+}﻿
+
+/* 滚动条 */﻿
+#sidebar::-webkit-scrollbar {﻿
+  width: 4px;﻿
+}﻿
+
+#sidebar::-webkit-scrollbar-track {﻿
+  background: transparent;﻿
+}﻿
+
+#sidebar::-webkit-scrollbar-thumb {﻿
+  background: rgba(60, 120, 180, 0.3);﻿
+  border-radius: 2px;﻿
+}﻿
+
+/* 提示 */﻿
+#hint {﻿
+  position: absolute;﻿
+  bottom: 28px;﻿
+  right: 32px;﻿
+  font-size: 11px;﻿
+  color: #3a4a60;﻿
+  letter-spacing: 1.5px;﻿
+  z-index: 50;﻿
+  pointer-events: none;﻿
+}﻿
+
+@media (max-width: 768px) {﻿
+  #sidebar {﻿
+    width: 100%;﻿
+    right: -100%;﻿
+  }﻿
+  #title-area h1 {﻿
+    font-size: 20px;﻿
+    letter-spacing: 3px;﻿
+  }﻿
+  #legend {﻿
+    gap: 10px;﻿
+    bottom: 16px;﻿
+    left: 16px;﻿
+  }﻿
+  #title-area {﻿
+    top: 16px;﻿
+    left: 16px;﻿
+  }﻿
+}﻿
+</style>﻿
+</head>﻿
+<body>﻿
+
+<div id="map-container">﻿
+  <div id="jubo-glow" style="width: 600px; height: 600px; top: 10%; right: 15%;"></div>﻿
+
+  <div id="title-area">﻿
+    <h1>忒拉世界</h1>﻿
+    <div class="sub">Terra‑V · 巨泊卫星</div>﻿
+  </div>﻿
+
+  <div id="legend">﻿
+    <div class="legend-item"><div class="legend-dot" style="background:#3a6a8a;"></div>诺德兰联邦</div>﻿
+    <div class="legend-item"><div class="legend-dot" style="background:#8a5a2a;"></div>赤原共同体</div>﻿
+    <div class="legend-item"><div class="legend-dot" style="background:#2a7a5a;"></div>瀛洲联盟</div>﻿
+    <div class="legend-item"><div class="legend-dot" style="background:#7a6a2a;"></div>澳斯特拉自治领</div>﻿
+    <div class="legend-item"><div class="legend-dot" style="background:#cc3333;"></div>关键地点</div>﻿
+  </div>﻿
+
+  <div id="hint">拖拽平移 · 滚轮缩放 · 点击大陆查看详情</div>﻿
+
+  <!-- 地图 SVG -->﻿
+  <div id="map-canvas">﻿
+    <svg id="world-svg" width="1600" height="1100" viewBox="0 0 1600 1100" xmlns="http://www.w3.org/2000/svg">﻿
+      <defs>﻿
+        <!-- 海洋纹理 -->﻿
+        <radialGradient id="oceanGlow" cx="50%" cy="50%" r="60%">﻿
+          <stop offset="0%" stop-color="#0e1520"/>﻿
+          <stop offset="100%" stop-color="#060a10"/>﻿
+        </radialGradient>﻿
+
+        <!-- 大陆渐变 -->﻿
+        <linearGradient id="gradNordland" x1="0%" y1="0%" x2="100%" y2="100%">﻿
+          <stop offset="0%" stop-color="#2a4a6a"/>﻿
+          <stop offset="50%" stop-color="#3a6a8a"/>﻿
+          <stop offset="100%" stop-color="#2a5a7a"/>﻿
+        </linearGradient>﻿
+        <linearGradient id="gradRedland" x1="0%" y1="0%" x2="100%" y2="100%">﻿
+          <stop offset="0%" stop-color="#6a4a1a"/>﻿
+          <stop offset="50%" stop-color="#8a5a2a"/>﻿
+          <stop offset="100%" stop-color="#7a4a1a"/>﻿
+        </linearGradient>﻿
+        <linearGradient id="gradYingzhou" x1="0%" y1="0%" x2="100%" y2="100%">﻿
+          <stop offset="0%" stop-color="#1a5a3a"/>﻿
+          <stop offset="50%" stop-color="#2a7a5a"/>﻿
+          <stop offset="100%" stop-color="#1
